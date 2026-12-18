@@ -15,6 +15,8 @@ import json
 import math
 from functools import cmp_to_key
 
+from roster_availability import available_days, is_available
+
 U = 8.0  # normalisation unit (hours) for cost terms
 EPS = 1e-9
 
@@ -108,13 +110,6 @@ def required_gap(cfg, tasks, earlier, later):
                tasks[later['task']].get('restBefore') or 0)
 
 
-def on_leave(p, s):
-    for d in range(math.floor(s['start'] / 24), math.floor((s['end'] - EPS) / 24) + 1):
-        if d in p['leave']:
-            return True
-    return False
-
-
 def validate(cfg, people, tasks, slots, assign):
     """Independent hard-constraint checker, also used by tests."""
     v = []
@@ -125,8 +120,8 @@ def validate(cfg, people, tasks, slots, assign):
             v.append('slot %d: same person twice' % i)
         for p in real:
             per[p].append(s)
-            if on_leave(people[p], s):
-                v.append('%s משובץ ביום %d שבו הוא לא בבסיס' % (people[p]['name'], s['day'] + 1))
+            if not is_available(people[p], s['start'], s['end']):
+                v.append('%s משובץ למשמרת ביום %d שאינה כולה בזמן הזמינות שלו' % (people[p]['name'], s['day'] + 1))
     for p, lst in enumerate(per):
         lst.sort(key=lambda x: x['start'])
         for i in range(1, len(lst)):
@@ -145,7 +140,7 @@ def _num(x):
 
 def mk_ctx(cfg, people, tasks):
     slots = build_slots(cfg, tasks)
-    avail = [cfg['days'] - len({d for d in p['leave'] if 0 <= d < cfg['days']}) for p in people]
+    avail = [available_days(p, cfg['days']) for p in people]
     tot_h = 0.0
     night_h = 0.0
     wk_h = 0.0
@@ -248,7 +243,7 @@ def solve(cfg, people, tasks):
 
     def can_take(p, sid):
         s = slots[sid]
-        if on_leave(people[p], s) or p in assign[sid]:
+        if not is_available(people[p], s['start'], s['end']) or p in assign[sid]:
             return False
         for o in per_set[p]:
             if o == sid:
@@ -359,7 +354,7 @@ def solve(cfg, people, tasks):
             'weekendHours': sum(dur(s) for s in lst if s['weekend']),
             'target': js_round(((ctx['totH'] * ctx['avail'][i]) / ctx['availSum']) * 10) / 10,
             'minGap': min_gap,
-            'leaveDays': len({d for d in p['leave'] if 0 <= d < cfg['days']}),
+            'leaveDays': cfg['days'] - ctx['avail'][i],
         })
     uncovered = sum(1 for a in assign for p in a if p < 0)
     violations = validate(cfg, people, tasks, slots, assign)
@@ -374,25 +369,26 @@ def feasibility(cfg, people, tasks, slots, uncovered):
     if uncovered == 0:
         return {'f': 'full', 'reason': ''}
     for s in slots:
-        free = sum(1 for p in people if not on_leave(p, s))
+        free = sum(1 for p in people if is_available(p, s['start'], s['end']))
         if free < tasks[s['task']]['req']:
             return {'f': 'proven-infeasible',
-                    'reason': 'ביום %d (%s) נדרשים %d אנשים אבל רק %d נמצאים בבסיס' % (
+                    'reason': 'ביום %d (%s) נדרשים %d אנשים אבל רק %d זמינים למשמרת כולה' % (
                         s['day'] + 1, tasks[s['task']]['name'], tasks[s['task']]['req'], free)}
     for s in slots:
         need = 0
         for o in slots:
             if o['start'] <= s['start'] and o['end'] > s['start']:
                 need += tasks[o['task']]['req']
-        free = sum(1 for p in people if not on_leave(p, {'start': s['start'], 'end': s['start'] + 1e-6}))
+        free = sum(1 for p in people if is_available(p, s['start'], s['start']))
         if need > free:
             return {'f': 'proven-infeasible',
-                    'reason': 'ביום %d נדרשים %d אנשים במקביל ורק %d בבסיס' % (s['day'] + 1, need, free)}
+                    'reason': 'ביום %d נדרשים %d אנשים במקביל ורק %d זמינים' % (s['day'] + 1, need, free)}
     min_len = min(dur(s) for s in slots)
     gap_floor = max(cfg['minRest'],
                     min(t.get('restAfter') or 0 for t in tasks),
                     min(t.get('restBefore') or 0 for t in tasks))
-    per_person_max = math.floor((cfg['days'] * 24 + gap_floor) / (min_len + gap_floor))
+    span = max(cfg['days'] * 24, max(s['end'] for s in slots))
+    per_person_max = math.floor((span + gap_floor + EPS) / (min_len + gap_floor))
     demand = sum(tasks[s['task']]['req'] for s in slots)
     if demand > len(people) * per_person_max:
         return {'f': 'proven-infeasible',
@@ -437,7 +433,7 @@ def brute_force(cfg, people, tasks):
         lst = [slots[i] for i in range(len(slots)) if p in assign[i]]
         lst.sort(key=lambda x: x['start'])
         for s in lst:
-            if on_leave(people[p], s):
+            if not is_available(people[p], s['start'], s['end']):
                 return False
         for i in range(1, len(lst)):
             if lst[i]['start'] - lst[i - 1]['end'] < required_gap(cfg, tasks, lst[i - 1], lst[i]) - EPS:
