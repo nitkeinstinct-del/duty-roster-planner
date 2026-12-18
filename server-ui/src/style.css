@@ -1,0 +1,52 @@
+:root { --ds-page: #fbfaf8; --ds-ink: #1d1b19; --ds-ink-2: #6b6560; --ds-hairline: #e3dfda; color-scheme: light; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ds-page); color: var(--ds-ink); font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; line-height: 1.5; }
+.card { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+@media (min-width: 768px) { .card { padding: 40px 32px 64px; } }
+.hdr h1 { font-size: 2rem; margin: 0 0 8px; }
+.fact { color: var(--ds-ink-2); margin: 0 0 16px; }
+.grp { margin: 28px 0; }
+.grp h2 { font-size: 1.4rem; margin: 0 0 12px; } .grp h3 { font-size: 1.1rem; margin: 0 0 8px; }
+.callout { background: #f3efec; border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+.callout.warn { border-inline-start: 4px solid #c47a00; }
+.caption { font-size: 12px; color: var(--ds-ink-2); }
+.closing { color: var(--ds-ink-2); font-size: 14px; margin-top: 32px; }
+.file-button { font: inherit; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--ds-ink); background: var(--ds-ink); color: #fff; cursor: pointer; margin: 4px 0; }
+.file-button[data-variant="secondary"] { background: transparent; color: var(--ds-ink); border-color: var(--ds-hairline); }
+.file-button.is-compact { padding: 6px 12px; font-size: 14px; }
+.rp-l { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 14px; color: var(--ds-ink-2); }
+.rp-t, .rp-i { font: inherit; padding: 10px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: transparent; color: var(--ds-ink); }
+.rp-t { width: 100%; box-sizing: border-box; }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.rp-scroll { overflow-x: auto; margin: 12px 0; }
+.rp-tb { border-collapse: collapse; width: 100%; font-size: 13px; }
+.rp-tb th, .rp-tb td { padding: 6px 8px; border-bottom: 1px solid var(--ds-hairline); text-align: start; white-space: nowrap; }
+.rp-first th, .rp-first td { border-top: 1px solid var(--ds-ink-2); }
+.rp-sm { font-size: 12px; color: var(--ds-ink-2); font-weight: normal; }
+.rp-task { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-bottom: 1px solid var(--ds-hairline); }
+.rp-n { width: 56px; } .rp-d { width: 80px; }
+.rp-day th { background: var(--ds-hairline); }
+.rp-daytbl { margin: 20px 0; }
+.rp-daytbl h3 { font-size: 1rem; margin: 0 0 6px; }
+.rp-daytbl .rp-tb td { vertical-align: top; }
+.rp-hours { color: var(--ds-ink-2); font-size: 12px; }
+.rp-start-date { max-width: 18rem; }
+.rp-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: .6rem; margin: .7rem 0; }
+.rp-person { border: 1px solid var(--ds-hairline); border-radius: .75rem; min-inline-size: 0; margin: 0; padding: .65rem .8rem; }
+.rp-person legend { padding: 0 .25rem; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+.rp-person-controls, .rp-period { display: flex; flex-wrap: wrap; gap: .4rem .65rem; align-items: flex-start; }
+.rp-person-controls button, .rp-period button { align-self: flex-end; }
+.rp-av-field { flex: 1 1 8rem; min-width: 0; display: flex; flex-direction: column; gap: .2rem; font-size: .86rem; }
+.rp-av-field .rp-i { width: 100%; min-width: 0; box-sizing: border-box; background: white; }
+.rp-leave-field { margin-top: .4rem; }
+.rp-period { padding: .5rem 0; border-top: 1px solid var(--ds-hairline); }
+.rp-field-error { color: #8d241b; font-weight: 600; }
+.rp [aria-invalid="true"] { border-color: #8d241b; }
+.rp [disabled] { opacity: .65; cursor: default; }
+.rp-calendar { margin: 1rem 0 1.4rem; }
+.rp-calendar-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .55rem; list-style: none; padding: 0; }
+.rp-calendar-day { border: 1px solid var(--ds-hairline); border-radius: .75rem; padding: .6rem .75rem; overflow-wrap: anywhere; }
+.rp-calendar-day h4, .rp-calendar-day p, .rp-calendar-day ul { margin: 0; }
+.rp-calendar-day ul { padding-inline-start: 1rem; }
+
+.rp-calendar-empty { padding: .45rem .6rem; background: #fff3dd; border-inline-start: 3px solid #9b5700; color: #582d0a; font-size: .88rem; }
