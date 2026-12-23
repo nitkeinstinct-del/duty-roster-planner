@@ -23,6 +23,28 @@ Needs Node 22.6 or newer.
     npm run build      # typecheck + production build into dist/
     npm test           # engine tests (node --experimental-strip-types)
 
+## Local MCP demo (optional)
+The MCP server is separate from the browser app and uses local stdio only. It needs Node 22.18 or newer. From the repository root:
+
+    npm ci --prefix mcp
+    npm run typecheck --prefix mcp
+    npm test --prefix mcp
+
+In your MCP client's local server settings, use `node` as the command and pass the absolute path to `mcp/server.mts` as its only argument. For clients using `mcpServers` JSON, replace the example path below with your clone's path:
+
+```json
+{
+  "mcpServers": {
+    "duty-roster-demo": {
+      "command": "node",
+      "args": ["/path/to/duty-roster-planner/mcp/server.mts"]
+    }
+  }
+}
+```
+
+Call `validate_demo_roster` with `{"demoCase":"valid"}` or `{"demoCase":"insufficient_rest"}`. It uses the browser app's engine to check the two bundled fictional examples and reports coverage and any hard-rule violations. The server does not generate rosters, accept roster data or read browser storage. It does not listen on the network or run on GitHub Pages. Do not send real personnel data.
+
 ## Data and persistence
 Input is saved in this browser's localStorage under the key `roster-input.v1` (see `src/useLocalStorage.ts`). It is never sent anywhere, is not synced between devices, and is lost if browser data is cleared. Use fictional names or nicknames, not real personnel data.
 
